@@ -14,6 +14,25 @@ const inRect = (u, v, x0, x1, y0, y1) => u >= x0 && u <= x1 && v >= y0 && v <= y
 
 // 각 모양: (u, v) = 중심 기준 R 단위 좌표 → null(밖) | 'w'(흰색) | 's'(세이지) | 't'(탠)
 const shapes = {
+  stage(u, v) {
+    // 무대 마이크: 그물망 헤드 + 손잡이 + 스탠드 + 음표
+    const hd = Math.hypot(u / 0.42, (v + 0.5) / 0.46);
+    if (hd <= 1) {
+      if (hd > 0.86) return 't';                                          // 헤드 테두리
+      if (Math.abs(v + 0.5) < 0.035) return 't';                          // 가운데 띠
+      return 'w';
+    }
+    if (inRect(u, v, -0.17, 0.17, -0.02, 0.06)) return 't';             // 목 링
+    if (v > 0.06 && v < 0.62 && Math.abs(u) <= 0.15 - (v - 0.06) * 0.08) return 's'; // 손잡이
+    if (inRect(u, v, -0.035, 0.035, 0.62, 0.86)) return 's';            // 스탠드 봉
+    if (inRect(u, v, -0.5, 0.5, 0.86, 0.95)) return 's';                // 받침
+    for (const [nx, ny] of [[0.78, -0.2], [-0.82, 0.05]]) {             // 음표 둘
+      if (Math.hypot((u - nx) / 0.11, (v - ny) / 0.08) <= 1) return 'w';
+      if (inRect(u, v, nx + 0.075, nx + 0.11, ny - 0.42, ny)) return 'w';
+      if (segDist(u, v, nx + 0.09, ny - 0.4, nx + 0.24, ny - 0.28) < 0.03) return 'w';
+    }
+    return null;
+  },
   snow(u, v) {
     if (Math.hypot(u, v) < 0.13) return 'w';
     for (let k = 0; k < 6; k++) {
@@ -129,6 +148,7 @@ const list = [
   ['kb', 'INTERVIEW 01', 'KB', '국민은행 행원의 기록', 11],
   ['cj', 'INTERVIEW 02', 'CJ', '제일제당 마케터의 기록', 5],
   ['snow', 'INTERVIEW 03', 'SNOW', '인턴 6개월의 기록', 7],
+  ['stage', 'INTERVIEW 04', 'STAGE', '공연 기획자의 기록', 13],
 ];
 for (const [name, label, big, sub, seed] of list) {
   const svg = build(name, label, big, sub, seed);
