@@ -14,6 +14,24 @@ const inRect = (u, v, x0, x1, y0, y1) => u >= x0 && u <= x1 && v >= y0 && v <= y
 
 // 각 모양: (u, v) = 중심 기준 R 단위 좌표 → null(밖) | 'w'(흰색) | 's'(세이지) | 't'(탠)
 const shapes = {
+  fnb(u, v) {
+    // 테이크아웃 음료컵: 돔 뚜껑 + 빨대 + 컵 + 슬리브(재생 버튼)
+    if (segDist(u, v, 0.12, -0.72, 0.42, -1.18) < 0.045) return 't';     // 빨대
+    if (v < -0.55 && v > -0.78 && (u * u) / (0.5 * 0.5) + ((v + 0.55) ** 2) / (0.22 * 0.22) <= 1) return 'w'; // 돔
+    if (inRect(u, v, -0.64, 0.64, -0.55, -0.45)) return 't';            // 뚜껑 테
+    if (v >= -0.45 && v <= 0.88) {
+      const half = 0.58 - ((v + 0.45) / 1.33) * 0.16;
+      if (Math.abs(u) <= half) {
+        if (v >= 0.02 && v <= 0.44) {                                    // 슬리브
+          const pu = u + 0.06, pv = v - 0.23;                            // 재생 버튼
+          if (pu >= 0 && pu <= 0.2 && Math.abs(pv) <= (0.2 - pu) * 0.6) return 'w';
+          return 's';
+        }
+        return 'w';
+      }
+    }
+    return null;
+  },
   stage(u, v) {
     // 무대 마이크: 그물망 헤드 + 손잡이 + 스탠드 + 음표
     const hd = Math.hypot(u / 0.42, (v + 0.5) / 0.46);
@@ -149,6 +167,7 @@ const list = [
   ['cj', 'INTERVIEW 02', 'CJ', '제일제당 마케터의 기록', 5],
   ['snow', 'INTERVIEW 03', 'SNOW', '인턴 6개월의 기록', 7],
   ['stage', 'INTERVIEW 04', 'STAGE', '공연 기획자의 기록', 13],
+  ['fnb', 'INTERVIEW 05', 'F&amp;B', '콘텐츠 마케터의 기록', 17],
 ];
 for (const [name, label, big, sub, seed] of list) {
   const svg = build(name, label, big, sub, seed);
